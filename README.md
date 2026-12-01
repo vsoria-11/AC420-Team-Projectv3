@@ -15,9 +15,7 @@ Every file and function starts with a comment tag that says who wrote it:
 
 | Tag | Meaning |
 |---|---|
-| `# [AI-GENERATED]` | Written with AI (Claude); not yet reviewed by the team |
 | `# [AI-GENERATED, TEAM-REVIEWED]` | Written with AI; the team has read it and can explain it |
-| `# [TEAM-WRITTEN]` | Written by the team |
 
 Each helper file ends with a `[TEAM-WRITTEN]` space for code the team adds. Update tags only to match what really
 happened. The "How It Works & AI Use" page contains the full AI-use statement.
