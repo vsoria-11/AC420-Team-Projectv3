@@ -1,5 +1,4 @@
-# [AI-GENERATED]  (change to [AI-GENERATED, TEAM-REVIEWED] once your team has reviewed a function,
-#                  or to [TEAM-WRITTEN] for code you rewrite yourselves)
+# [AI-GENERATED, TEAM-REVIEWED]
 """Valuation check: compare a stock's P/E ratio with the P/E of its industry competitors.
 CAPM only looks at returns. P/E adds a look at the PRICE: are we paying more or less per dollar of
 earnings than for the competition? The result can only DOWNGRADE a CAPM signal (see apply_valuation)."""
@@ -30,7 +29,7 @@ SECTOR_PEERS = {
 }
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def valid_pe(value):
     """A P/E is only meaningful if it is a positive, finite number (loss-making companies have none)."""
     if isinstance(value, (int, float)) and np.isfinite(value) and value > 0:
@@ -38,7 +37,7 @@ def valid_pe(value):
     return None
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
 def get_company_info(ticker):
     """Name, sector, industry and P/E from Yahoo Finance (cached for 6 hours). None if unavailable."""
@@ -53,7 +52,7 @@ def get_company_info(ticker):
             "trailing_pe": info.get("trailingPE"), "forward_pe": info.get("forwardPE")}
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def get_pe(ticker):
     """Trailing P/E (price / last 12 months of earnings per share), or None if not meaningful."""
     info = get_company_info(ticker)
@@ -62,7 +61,7 @@ def get_pe(ticker):
     return valid_pe(info["trailing_pe"])
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
 def find_competitors(ticker, industry_key, sector):
     """Find competitors: first Yahoo Finance's list of top companies in the same INDUSTRY,
@@ -82,7 +81,7 @@ def find_competitors(ticker, industry_key, sector):
     return peers[:MAX_PEERS], source
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def classify_pe(ratio):
     """ratio = stock P/E divided by the competitors' median P/E."""
     if ratio > EXPENSIVE_RATIO:
@@ -92,7 +91,7 @@ def classify_pe(ratio):
     return "In line"
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def get_valuation(ticker, custom_peers=()):
     """Compare the stock's P/E with its competitors' median P/E. Returns a dictionary.
     status == "ok" when the check could be done, otherwise "unavailable" with a message."""
@@ -125,7 +124,7 @@ def get_valuation(ticker, custom_peers=()):
             "sector": info["sector"], "industry": info["industry"]}
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def apply_valuation(signal, reasons, valuation):
     """Turn the CAPM signal into the FINAL recommendation. Downgrade-only:
        CAPM BUY  + Expensive -> HOLD   (alpha looks good, but the price already looks stretched)
@@ -151,8 +150,3 @@ def apply_valuation(signal, reasons, valuation):
 
     reasons.append("Valuation check (" + label.lower() + "): " + text + ". The CAPM signal is unchanged.")
     return signal, reasons, False
-
-
-# ---------------------------------------------------------------------------
-# [TEAM-WRITTEN] space: put code your team writes yourselves below this line.
-# ---------------------------------------------------------------------------
