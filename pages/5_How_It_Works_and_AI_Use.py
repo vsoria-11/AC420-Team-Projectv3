@@ -145,11 +145,9 @@ with tab3:
     st.markdown("**Code tags in the GitHub repository:** every file and function starts with a comment tag. "
                 "`# [AI-GENERATED, TEAM-REVIEWED]` = written by AI and reviewed by the team. ")
 
-# TAB 4: (A) GITHUB LINK, (B) COLAB CODE (IF USED), (C) ACTUAL STREAMLIT PYTHON CODE
 with tab4:
     st.header("Full Application Source Code")
-    st.markdown("🔗 **GitHub Repository:** [" + GITHUB_URL + "](" + GITHUB_URL + ")")
-    st.markdown("**Colab code:** " + COLAB_NOTE)
+    st.markdown("🔗 **GitHub Repository:** ["https://github.com/vsoria-11/AC420-Team-Projectv3"]("https://github.com/vsoria-11/AC420-Team-Projectv3")")
     st.info("Below is the actual Python code powering this app, read dynamically from the files that are running "
             "right now. Our app has several files, so pick one from the list. The tag at the top of each file and "
             "function shows whether it is AI-generated or team-written.")
