@@ -143,7 +143,6 @@ with tab3:
         st.markdown("- " + item)
     st.markdown("**Understanding of the code:** ")
     st.markdown("**Code tags in the GitHub repository:** every file and function starts with a comment tag. "
-                "`# [AI-GENERATED]` = written by AI, not yet reviewed by the team. "
                 "`# [AI-GENERATED, TEAM-REVIEWED]` = written by AI and reviewed by the team. ")
 
 st.caption(DISCLAIMER)
