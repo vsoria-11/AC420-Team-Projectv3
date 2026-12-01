@@ -1,5 +1,4 @@
-# [AI-GENERATED]  (change to [AI-GENERATED, TEAM-REVIEWED] once your team has reviewed a function,
-#                  or to [TEAM-WRITTEN] for code you rewrite yourselves)
+# [AI-GENERATED, TEAM-REVIEWED]
 """Core helpers used by every page:
 sidebar settings -> download data -> returns -> CAPM regression -> Buy/Sell/Hold signal -> backtest."""
 
@@ -20,7 +19,7 @@ SIGNAL_COLORS = {"BUY": "#16a34a", "SELL": "#dc2626", "HOLD": "#ca8a04"}
 DISCLAIMER = "Educational project for AC 420. Not investment advice."
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def sidebar_settings(show_ticker=True, show_window=True):
     """Draw the sidebar widgets and return the user's choices as a dictionary.
 
@@ -65,7 +64,7 @@ def sidebar_settings(show_ticker=True, show_window=True):
     }
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 @st.cache_data(ttl=3600, show_spinner=False)
 def download_prices(tickers, start, end):
     """Download daily adjusted closing prices for the tickers plus the market and the T-bill yield.
@@ -86,7 +85,7 @@ def download_prices(tickers, start, end):
     return prices.sort_index()
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def make_returns(prices, ticker, freq):
     """Turn prices into returns and EXCESS returns (return minus the risk-free rate).
     CAPM is a regression of the stock's excess return on the market's excess return."""
@@ -122,7 +121,7 @@ def make_returns(prices, ticker, freq):
     return df
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def run_capm(df, freq):
     """Fit the CAPM regression:  stock excess return = alpha + beta * market excess return + error."""
     periods = PERIODS[freq]
@@ -156,7 +155,7 @@ def run_capm(df, freq):
     }
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def get_signal(capm, alpha_level, r2_min):
     """The CAPM decision matrix. Returns ("BUY" / "SELL" / "HOLD", list of reasons).
     This decides the CAPM signal. valuation.apply_valuation() may then downgrade it using the P/E check.
@@ -196,7 +195,7 @@ def get_signal(capm, alpha_level, r2_min):
     return "HOLD", reasons
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def beta_label(beta):
     if beta < 0:
         return "Negative beta"
@@ -207,7 +206,7 @@ def beta_label(beta):
     return "Low beta (defensive)"
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def r2_label(r2):
     if r2 >= 0.5:
         return "High reliability"
@@ -216,7 +215,7 @@ def r2_label(r2):
     return "Low reliability"
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 @st.cache_data(ttl=300, show_spinner=False)
 def get_live_quote(ticker):
     """Latest price and previous close from Yahoo Finance, or None if unavailable."""
@@ -227,7 +226,7 @@ def get_live_quote(ticker):
         return None
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def walk_forward(df, window, horizon, alpha_level, r2_min):
     """Out-of-sample test of the CAPM signal on one stock (df = MONTHLY returns).
 
@@ -256,8 +255,3 @@ def walk_forward(df, window, horizon, alpha_level, r2_min):
             "forward_alpha": float(stock_return - capm_expected),
         })
     return rows
-
-
-# ---------------------------------------------------------------------------
-# [TEAM-WRITTEN] space: put code your team writes yourselves below this line.
-# ---------------------------------------------------------------------------
