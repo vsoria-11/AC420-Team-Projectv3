@@ -1,5 +1,4 @@
-# [AI-GENERATED]  (change to [AI-GENERATED, TEAM-REVIEWED] once your team has reviewed a function,
-#                  or to [TEAM-WRITTEN] for code you rewrite yourselves)
+# [AI-GENERATED, TEAM-REVIEWED]
 """Forward-looking helpers: GARCH volatility, Monte Carlo simulation, analyst view and the
 alignment verdict. (News sentiment lives in sentiment.py.) NOTHING here changes the recommendation."""
 
@@ -12,13 +11,13 @@ from arch import arch_model
 TRADING_DAYS = 252
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def blume_beta(raw_beta):
     """Betas drift back toward 1 over time, so adjust the raw beta for forecasting."""
     return 0.67 * raw_beta + 0.33 * 1.0
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def rolling_beta_check(df, freq):
     """Re-estimate beta on rolling windows to see whether it is stable over time."""
     window = {"Daily": 126, "Weekly": 52, "Monthly": 36}[freq]
@@ -34,7 +33,7 @@ def rolling_beta_check(df, freq):
     return {"message": f"Beta is fairly stable: it ranged from {low:.2f} to {high:.2f}.", "stable": True}
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def garch_daily_vols(daily_returns, n_days):
     """GARCH(1,1) forecasts tomorrow's volatility from recent shocks and recent volatility,
     so it captures 'calm periods and stormy periods'. Returns one volatility per future day."""
@@ -47,7 +46,7 @@ def garch_daily_vols(daily_returns, n_days):
         return np.full(n_days, daily_returns.std()), "GARCH did not fit, so historical volatility was used"
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def simulate_prices(start_price, annual_return, daily_vols, n_sims=5000):
     """Monte Carlo: simulate thousands of possible price paths.
     Each day: log return = drift - half the variance + volatility * random shock.
@@ -61,7 +60,7 @@ def simulate_prices(start_price, annual_return, daily_vols, n_sims=5000):
     return start_price * np.exp(np.cumsum(log_returns, axis=0))   # shape: (days, simulations)
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def run_forecast(prices, capm, n_days):
     """Build the forward view for one stock. `prices` = daily closes (about the last 5 years)."""
     prices = prices.dropna()
@@ -110,7 +109,7 @@ def run_forecast(prices, capm, n_days):
     }
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def fan_chart(paths, start_price, n_days, ticker):
     """Plot the simulated paths as bands: 5-95%, 25-75% and the median."""
     months = np.arange(n_days + 1) / 21
@@ -132,7 +131,7 @@ def fan_chart(paths, start_price, n_days, ticker):
     return fig
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_analyst_view(ticker):
     """Analyst mean price target from Yahoo Finance, turned into an implied return. None if missing."""
@@ -149,7 +148,7 @@ def get_analyst_view(ticker):
         return None
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def alignment_verdict(signal, forecast_view, news_flag, strong_negative=False):
     """Compare the three layers and return (message type, explanation).
     Advisory only: this text never changes the BUY/SELL/HOLD label."""
@@ -183,8 +182,3 @@ def alignment_verdict(signal, forecast_view, news_flag, strong_negative=False):
                            "Keep an eye on this stock.")
     return "info", ("No statistical edge (HOLD). "
                     f"Forecast: {forecast_view.lower()}. News: {news_flag.lower()}.")
-
-
-# ---------------------------------------------------------------------------
-# [TEAM-WRITTEN] space: put code your team writes yourselves below this line.
-# ---------------------------------------------------------------------------
