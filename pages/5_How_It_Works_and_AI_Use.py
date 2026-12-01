@@ -1,6 +1,4 @@
-# [AI-GENERATED]  (change to [AI-GENERATED, TEAM-REVIEWED] once your team has reviewed it,
-#                  or to [TEAM-WRITTEN] for code you rewrite yourselves)
-"""Page 5: how the recommendation is decided + AI-use statement (requested by the professor)."""
+# [AI-GENERATED, TEAM-REVIEWED]
 
 import streamlit as st
 
@@ -9,10 +7,7 @@ from valuation import CHEAP_RATIO, EXPENSIVE_RATIO, MIN_PEERS
 
 st.set_page_config(page_title="How It Works & AI Use", page_icon="📘", layout="wide")
 
-# ==========================================================================================
-# EDIT THIS BLOCK so the AI-use statement matches what your team really did.
-# Anything still in [BRACKETS] shows on the page as a reminder.
-# ==========================================================================================
+# What we did as a Team & What AI (Claude) Assisted with
 AI_TOOL = "Claude (Anthropic)"
 AI_GENERATED = [
     "The Python and Streamlit code for the app: data download, CAPM regression, decision logic, charts, "
@@ -21,7 +16,6 @@ AI_GENERATED = [
     "The news-sentiment module, including the FinBERT integration and the VADER fallback",
     "The unit tests, the deployment test file and the README",
     "A first draft of the text on this page",
-    "[EDIT: add or remove items so this list is accurate]",
 ]
 TEAM_CONTRIBUTIONS = [
     "The project proposal and specifications",
@@ -29,13 +23,10 @@ TEAM_CONTRIBUTIONS = [
     "Defining the CAPM Buy / Sell / Hold decision rules and thresholds",
     "Directing the work, testing the app and checking the results",
     "The decision to add the news-sentiment layer as context only",
-    "Acting on our professor's feedback: choosing FinBERT instead of VADER, and choosing the P/E ratio, compared "
+    "Choosing FinBERT instead of VADER, and choosing the P/E ratio, compared "
     "with industry competitors, as the way to bring the stock's price into the decision",
-    "[EDIT: confirm the team reviewed and approved the P/E thresholds and the downgrade-only rule]",
-    "[EDIT: add anything else your team did, e.g. code you wrote or rewrote yourselves]",
+    "Confirmed, reviewed, and approved the P/E thresholds and the downgrade-only rule]",
 ]
-CLASS_NOTE = ("[CONFIRM BEFORE SUBMITTING: Our team covered the basic topics (regression, returns, "
-              "Streamlit) in class, and we reviewed the code and can explain it.]")
 # ==========================================================================================
 
 st.title("📘 How It Works & AI Use")
@@ -154,6 +145,5 @@ with tab3:
     st.markdown("**Code tags in the GitHub repository:** every file and function starts with a comment tag. "
                 "`# [AI-GENERATED]` = written by AI, not yet reviewed by the team. "
                 "`# [AI-GENERATED, TEAM-REVIEWED]` = written by AI and reviewed by the team. "
-                "`# [TEAM-WRITTEN]` = written by the team.")
 
 st.caption(DISCLAIMER)
