@@ -13,7 +13,6 @@ backtest** to back the signal up.
 
 Every file and function starts with a comment tag that says who wrote it:
 
-| Tag | Meaning |
 |---|---|
 | `# [AI-GENERATED, TEAM-REVIEWED]` | Written with AI; the team has read it and can explain it |
 
