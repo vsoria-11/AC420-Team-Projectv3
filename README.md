@@ -13,11 +13,9 @@ backtest** to back the signal up.
 
 Every file and function starts with a comment tag that says who wrote it:
 
-|---|---|
 | `# [AI-GENERATED, TEAM-REVIEWED]` | Written with AI; the team has read it and can explain it |
 
-Each helper file ends with a `[TEAM-WRITTEN]` space for code the team adds. Update tags only to match what really
-happened. The "How It Works & AI Use" page contains the full AI-use statement.
+The "How It Works & AI Use" page contains the full AI-use statement.
 
 ## How the recommendation is built
 
