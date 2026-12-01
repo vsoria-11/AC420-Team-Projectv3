@@ -1,5 +1,4 @@
-# [AI-GENERATED]  (change to [AI-GENERATED, TEAM-REVIEWED] once your team has reviewed it,
-#                  or to [TEAM-WRITTEN] for code you rewrite yourselves)
+# [AI-GENERATED, TEAM-REVIEWED]
 """Page 3: the full regression output and what each number means."""
 
 import matplotlib.pyplot as plt
