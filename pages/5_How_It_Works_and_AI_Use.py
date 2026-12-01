@@ -4,6 +4,7 @@ import streamlit as st
 
 from helpers import DISCLAIMER
 from valuation import CHEAP_RATIO, EXPENSIVE_RATIO, MIN_PEERS
+from pathlib import Path
 
 st.set_page_config(page_title="How It Works & AI Use", page_icon="📘", layout="wide")
 
@@ -27,12 +28,16 @@ TEAM_CONTRIBUTIONS = [
     "with industry competitors, as the way to bring the stock's price into the decision",
     "Confirmed, reviewed, and approved the P/E thresholds and the downgrade-only rule]",
 ]
+GITHUB_URL = "https://github.com/vsoria-11/AC420-Team-Projectv3"
+SOURCE_FILES = ["Home.py", "helpers.py", "valuation.py", "outlook.py", "sentiment.py",
+                "pages/2_Peer_Risk_Comparison.py", "pages/3_Model_Diagnostics.py", "pages/4_Backtest.py",
+                "pages/5_How_It_Works_and_AI_Use.py", "tests/test_app.py", "requirements.txt"]
 # ==========================================================================================
 
 st.title("📘 How It Works & AI Use")
 
-tab1, tab2, tab3 = st.tabs(["How the recommendation is decided", "Limitations", "AI-use statement"])
-
+tab1, tab2, tab3, tab4 = st.tabs(["How the Recommendation is Decided", "Limitations", "AI-use Statement",
+                                  "Source Code"])
 with tab1:
     st.header("From data to a recommendation")
     st.markdown("""
@@ -144,5 +149,23 @@ with tab3:
     st.markdown("**Understanding of the code:** ")
     st.markdown("**Code tags in the GitHub repository:** every file and function starts with a comment tag. "
                 "`# [AI-GENERATED, TEAM-REVIEWED]` = written by AI and reviewed by the team. ")
+with tab4:
+    st.header("Full Application Source Code")
+    st.markdown("🔗 **GitHub Repository:** [" + GITHUB_URL + "](" + GITHUB_URL + ")")
+    st.info("Below is the actual Python code powering this app, read dynamically from the files that are running "
+            "right now. Our app has several files, so pick one from the list. The tag at the top of each file and "
+            "function shows whether it is AI-generated or team-written.")
+
+    # __file__ is this page, so go up one folder to reach the root of the project
+    project_folder = Path(__file__).resolve().parent.parent
+    chosen_file = st.selectbox("Choose a file to view", SOURCE_FILES)
+
+    try:
+        with open(project_folder / chosen_file, "r", encoding="utf-8") as f:
+            source_code = f.read()
+        language = "python" if chosen_file.endswith(".py") else "text"
+        st.code(source_code, language=language, line_numbers=True)
+    except Exception as e:
+        st.error(f"Could not read source file automatically: {e}")
 
 st.caption(DISCLAIMER)
