@@ -1,4 +1,4 @@
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 """Tiny deployment test: can FinBERT load and run on Streamlit Community Cloud?
 Deploy this file as its OWN app (main file path: finbert_test.py) BEFORE trusting the main app with FinBERT."""
 import resource
