@@ -1,5 +1,4 @@
-# [AI-GENERATED]  (change to [AI-GENERATED, TEAM-REVIEWED] once your team has reviewed a function,
-#                  or to [TEAM-WRITTEN] for code you rewrite yourselves)
+# [AI-GENERATED, TEAM-REVIEWED]
 """News sentiment: recent headlines from yfinance, scored with FinBERT (preferred) or VADER (fallback).
 This is context only. Nothing here changes the Buy/Sell/Hold recommendation."""
 
@@ -24,7 +23,7 @@ FINANCE_WORDS = {
 }
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 @st.cache_data(ttl=900, show_spinner=False)
 def get_headlines(ticker):
     """Recent headlines from yfinance. Yahoo has changed the format over time, so handle both."""
@@ -44,7 +43,7 @@ def get_headlines(ticker):
     return headlines
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 @st.cache_resource(show_spinner="Loading the FinBERT model (first time only, this can take a minute)...")
 def _load_finbert():
     """Load FinBERT once and keep it in memory for every user. The import is inside the function
@@ -53,7 +52,7 @@ def _load_finbert():
     return pipeline("text-classification", model=FINBERT_MODEL, top_k=None)   # top_k=None = give all 3 labels
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def get_finbert():
     """Return the FinBERT classifier, or None if it cannot be loaded. Never crashes the app.
     If loading fails once, we do not retry during the same session (each retry could be slow)."""
@@ -66,7 +65,7 @@ def get_finbert():
         return None
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def finbert_scores(titles, classifier):
     """FinBERT gives a probability for positive, negative and neutral.
     Our score = P(positive) - P(negative), which runs from -1 (very negative) to +1 (very positive)."""
@@ -80,7 +79,7 @@ def finbert_scores(titles, classifier):
     return scores
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def vader_scores(titles):
     """VADER fallback: a dictionary-based scorer (-1 to +1) with a few finance words added."""
     analyzer = SentimentIntensityAnalyzer()
@@ -88,7 +87,7 @@ def vader_scores(titles):
     return [analyzer.polarity_scores(title)["compound"] for title in titles]
 
 
-# [AI-GENERATED]
+# [AI-GENERATED, TEAM-REVIEWED]
 def score_headlines(headlines, use_finbert=True):
     """Score every headline, average the scores, and turn the average into a flag.
     Tries FinBERT first; if it is unavailable or fails, falls back to VADER and says so."""
@@ -126,8 +125,3 @@ def score_headlines(headlines, use_finbert=True):
         flag = "Neutral"
     return {"flag": flag, "average": average, "count": count, "rows": rows, "engine": engine, "note": note,
             "strong_negative": count >= MIN_HEADLINES and average <= STRONG_NEGATIVE}
-
-
-# ---------------------------------------------------------------------------
-# [TEAM-WRITTEN] space: put code your team writes yourselves below this line.
-# ---------------------------------------------------------------------------
