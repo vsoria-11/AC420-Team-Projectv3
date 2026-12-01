@@ -1,5 +1,4 @@
-# [AI-GENERATED]  (change to [AI-GENERATED, TEAM-REVIEWED] once your team has reviewed it,
-#                  or to [TEAM-WRITTEN] for code you rewrite yourselves)
+# [AI-GENERATED, TEAM-REVIEWED]
 """Page 1: single-stock analyzer = CAPM signal + P/E valuation check + Forward-Looking Outlook."""
 
 from datetime import date, timedelta
