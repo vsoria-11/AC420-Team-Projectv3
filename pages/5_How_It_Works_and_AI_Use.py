@@ -1,5 +1,6 @@
 # [AI-GENERATED, TEAM-REVIEWED]
 
+"""Page 5: how the recommendation is decided + AI-use statement."""
 import streamlit as st
 
 from helpers import DISCLAIMER
@@ -28,6 +29,30 @@ TEAM_CONTRIBUTIONS = [
     "with industry competitors, as the way to bring the stock's price into the decision",
     "Confirmed, reviewed, and approved the P/E thresholds and the downgrade-only rule]",
 ]
+Class_Note = ("Our team covered the basic topics (regression, returns, ""Streamlit) in class, and wee reviewed the code and can explain it.]")
+SOURCES = {
+    "Data": [
+        "Yahoo Finance, accessed through the yfinance Python library: daily prices for stocks, the S&P 500 (^GSPC) and "
+        "the 13-week Treasury bill yield (^IRX), plus P/E ratios, industry information, analyst price targets and news headlines",
+    ],
+    "Software and libraries": [
+        "Python, Streamlit (web app), pandas and NumPy (data), statsmodels (OLS regression), arch (GARCH volatility model), "
+        "Plotly and Matplotlib (charts)",
+        "Hugging Face Transformers and PyTorch (to run FinBERT), and the vaderSentiment library (VADER)",
+        "Streamlit Community Cloud and GitHub (hosting and version control)",
+    ],
+    "Models": [
+        "FinBERT (ProsusAI/finbert on Hugging Face): a BERT model trained on financial text, used to score headlines",
+        "VADER: a rule-based sentiment scorer, used as the fallback",
+    ],
+    "Course materials": [
+        "AC 420 class lectures and materials",
+        "The example app and GitHub repository provided by our professor (used as the model for the source-code tab)",
+    ],
+    "AI": [
+        "Claude (Anthropic) was used to generate code and text, as described in the AI-use statement above",
+    ],
+}
 GITHUB_URL = "https://github.com/vsoria-11/AC420-Team-Projectv3"
 SOURCE_FILES = ["Home.py", "helpers.py", "valuation.py", "outlook.py", "sentiment.py",
                 "pages/2_Peer_Risk_Comparison.py", "pages/3_Model_Diagnostics.py", "pages/4_Backtest.py",
