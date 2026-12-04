@@ -13,7 +13,7 @@ from outlook import (alignment_verdict, fan_chart, get_analyst_view, rolling_bet
 from sentiment import get_headlines, score_headlines
 from valuation import (CHEAP_RATIO, EXPENSIVE_RATIO, MAX_PEERS, apply_valuation, get_valuation)
 
-st.set_page_config(page_title="CAPM Risk Analyzer by Vicente Soria & Ryan Kim", page_icon="📈", layout="wide")
+st.set_page_config(page_title="CAPM Risk Analyzer", page_icon="📈", layout="wide")
 settings = sidebar_settings()
 ticker = settings["ticker"]
 
@@ -32,7 +32,7 @@ for text in competitor_text.split(","):
         custom_peers.append(symbol)
 custom_peers = tuple(custom_peers[:MAX_PEERS])
 
-st.title("📈 CAPM Risk Analyzer & Risk-Adjusted Return Recommendation Engine")
+st.title("📈 CAPM Risk Analyzer & Risk-Adjusted Return Recommendation Engine by Vicente Soria & Ryan Kim")
 st.markdown("Estimate a stock's **beta** (market risk), **alpha** (return above what its risk predicts) and **R²** "
             "(how well the market explains it) to get a **CAPM signal**. A **P/E check against industry competitors** "
             "can then downgrade that signal when the price looks stretched, giving the **final recommendation**. "
