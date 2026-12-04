@@ -13,7 +13,7 @@ from outlook import (alignment_verdict, fan_chart, get_analyst_view, rolling_bet
 from sentiment import get_headlines, score_headlines
 from valuation import (CHEAP_RATIO, EXPENSIVE_RATIO, MAX_PEERS, apply_valuation, get_valuation)
 
-st.set_page_config(page_title="CAPM Risk Analyzer", page_icon="📈", layout="wide")
+st.set_page_config(page_title="CAPM Risk Analyzer by Vicente Soria & Ryan Kim", page_icon="📈", layout="wide")
 settings = sidebar_settings()
 ticker = settings["ticker"]
 
