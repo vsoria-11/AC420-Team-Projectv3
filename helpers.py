@@ -141,19 +141,19 @@ def run_capm(df, freq):
     """Fit the CAPM regression:  stock excess return = alpha + beta * market excess return + error."""
     periods = PERIODS[freq]
     X = sm.add_constant(df["market_excess"])          # the constant is what gives us alpha
-    model = sm.OLS(df["stock_excess"], X).fit()
+    model = sm.OLS(df["stock_excess"], X).fit()       # OLS finds the straight line with the smallest squared errors
 
-    alpha = float(model.params["const"])
-    beta = float(model.params["market_excess"])
-    rf_annual = float(df["rf"].mean() * periods)
-    market_premium = float(df["market_excess"].mean() * periods)   # average yearly market excess return
-    avg_excess_annual = float(df["stock_excess"].mean() * periods)
+    alpha = float(model.params["const"])    # intercept = extra return per period the market doesn't explain
+    beta = float(model.params["market_excess"]) # slope = sensitivity to the market
+    rf_annual = float(df["rf"].mean() * periods) # average risk-free rate, per year
+    market_premium = float(df["market_excess"].mean() * periods)   # average yearly market excess return, per year
+    avg_excess_annual = float(df["stock_excess"].mean() * periods) # average stock excess return, per year
 
     return {
         "model": model,                                  # kept so the Diagnostics page can show the full table
         "alpha": alpha,                                  # per period
-        "alpha_annual": alpha * periods,
-        "alpha_p": float(model.pvalues["const"]),
+        "alpha_annual": alpha * periods,                 # annualize by multiplying by periods per year
+        "alpha_p": float(model.pvalues["const"]),        # p-value: is alpha different from zero or just noise
         "beta": beta,
         "beta_se": float(model.bse["market_excess"]),
         "r2": float(model.rsquared),
@@ -163,20 +163,20 @@ def run_capm(df, freq):
         "market_premium": market_premium,
         "avg_excess_annual": avg_excess_annual,
         "expected_return": rf_annual + beta * market_premium,   # the CAPM formula: Rf + beta * (Rm - Rf)
-        "realized_return": rf_annual + avg_excess_annual,
-        "volatility": float(df["stock"].std() * np.sqrt(periods)),
+        "realized_return": rf_annual + avg_excess_annual,       # what the stock actually averaged
+        "volatility": float(df["stock"].std() * np.sqrt(periods)), # std dev scales with the square root of periods
         "market_return": rf_annual + market_premium,
         "market_volatility": float(df["market"].std() * np.sqrt(periods)),
     }
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def get_signal(capm, alpha_level, r2_min):
     """The CAPM decision matrix. Returns ("BUY" / "SELL" / "HOLD", list of reasons).
     This decides the CAPM signal. valuation.apply_valuation() may then downgrade it using the P/E check.
     The forecast and the news never change it."""
-    significant = capm["alpha_p"] < alpha_level       # is alpha statistically different from zero?
-    reliable = capm["r2"] >= r2_min                   # does the market explain enough of the stock?
+    significant = capm["alpha_p"] < alpha_level       # is alpha statistically different from zero
+    reliable = capm["r2"] >= r2_min                   # does the market explain enough of the stock
     alpha_text = f"{capm['alpha_annual']:+.2%} per year"
     p_text = f"p = {capm['alpha_p']:.3f}"
 
@@ -241,7 +241,7 @@ def get_live_quote(ticker):
         return None
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def walk_forward(df, window, horizon, alpha_level, r2_min):
     """Out-of-sample test of the CAPM signal on one stock (df = MONTHLY returns).
 
@@ -251,22 +251,28 @@ def walk_forward(df, window, horizon, alpha_level, r2_min):
             (risk-free + beta * what the market actually did).
     Then jump ahead `horizon` months and repeat, so the test periods never overlap."""
     rows = []
+    # end_pos = the row where the training window ends. Start once we have 'window' months of history, 
+    # and stops when fewer then 'horizon' months remain, and jump ahead by 'horizon' so tests never overlap
     for end_pos in range(window, len(df) - horizon + 1, horizon):
+        # 1) Train: the last 'window' months before end_pos (the model only sees these)
         train = df.iloc[end_pos - window:end_pos]
         capm = run_capm(train, "Monthly")
-        signal, _ = get_signal(capm, alpha_level, r2_min)
+        signal, _ = get_signal(capm, alpha_level, r2_min) # the CAPM singal, using the same rules as the application
 
+        # 2) Test: the next 'horizon' months, which the model had not seen
         future = df.iloc[end_pos:end_pos + horizon]
+        # compound the monthly returns: (1+r1)*(1+r2)* .... - 1
         stock_return = (1 + future["stock"]).prod() - 1
         market_return = (1 + future["market"]).prod() - 1
         rf_return = (1 + future["rf"]).prod() - 1
+        # 3) what CPAM says the stock should have earned, given the beta (from training) and what the market really did
         capm_expected = rf_return + capm["beta"] * (market_return - rf_return)
 
         rows.append({
-            "date": df.index[end_pos - 1],
+            "date": df.index[end_pos - 1], # last training month
             "signal": signal,
             "beta": capm["beta"],
             "stock_return": float(stock_return),
-            "forward_alpha": float(stock_return - capm_expected),
+            "forward_alpha": float(stock_return - capm_expected), # actual minus expected: positive = beat CAPM
         })
     return rows
