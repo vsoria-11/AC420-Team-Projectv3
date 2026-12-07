@@ -25,6 +25,7 @@ competitor_text = st.sidebar.text_input("Competitors for the P/E check (optional
 engine_choice = st.sidebar.radio("News sentiment engine", ["FinBERT (falls back to VADER)", "VADER only"],
                                  help="FinBERT understands finance language better but is a large model. "
                                       "If it cannot load, the app switches to VADER automatically.")
+# turn the competitor text boc into a clean list: uppercase, no blanks, no dubplicates, no self, max 8
 custom_peers = []
 for text in competitor_text.split(","):
     symbol = text.strip().upper()
@@ -42,7 +43,7 @@ if ticker == "":
     st.info("Enter a ticker in the sidebar to begin.")
     st.stop()
 
-# ---- Step 1: data, regression, CAPM signal ----------------------------------------------------
+# Step 1: data, regression, CAPM signal
 try:
     prices = download_prices((ticker,), str(settings["start"]), str(settings["end"]))
     df = make_returns(prices, ticker, settings["freq"])
@@ -50,15 +51,16 @@ except ValueError as error:
     st.error(str(error))
     st.stop()
 
+# The CAPM signal comes fromt he regression only. The P/E check below can then downgrade the signal
 capm = run_capm(df, settings["freq"])
 capm_signal, capm_reasons = get_signal(capm, settings["alpha_level"], settings["r2_min"])
 
-# ---- Step 2: valuation check, then the FINAL recommendation ----------------------------------
+# Step 2: valuation check, then the FINAL recommendation 
 with st.spinner("Checking P/E against competitors..."):
     valuation = get_valuation(ticker, custom_peers)
 signal, reasons, changed = apply_valuation(capm_signal, capm_reasons, valuation)
 
-# ---- Step 3: metric cards ---------------------------------------------------------------------
+# Step 3: metric cards 
 st.subheader(ticker + ": summary")
 c1, c2, c3, c4, c5 = st.columns(5)
 
@@ -78,12 +80,14 @@ c5.metric("Recommendation", signal,
           f"CAPM signal: {capm_signal}" + (" (changed by P/E)" if changed else ""), delta_color="off",
           help="The CAPM signal (alpha, R², beta), adjusted by the P/E check against competitors.")
 
+# pick the green, red, or yellow banner by looking up the right Streamlit function for the signal
 message = signal + ": " + " ".join(reasons)
 {"BUY": st.success, "SELL": st.error, "HOLD": st.warning}[signal](message)
 
-# ---- Step 4: scatter plot + CAPM return estimate ---------------------------------------------
+# Step 4: scatter plot + CAPM return estimate
 left, right = st.columns([3, 2])
 with left:
+    # scatter plot: dots = periods, red line = the OLS line (intercept = alpha, slope = beta) x100 shows percent
     x = df["market_excess"] * 100
     y = df["stock_excess"] * 100
     line_x = np.array([x.min(), x.max()])
@@ -106,7 +110,7 @@ with right:
     st.write(f"Observations: {capm['n_obs']} {settings['freq'].lower()} "
              f"({df.index[0].date()} to {df.index[-1].date()})")
 
-# ---- Step 5: valuation section -----------------------------------------------------------------
+# Step 5: valuation section 
 st.divider()
 st.header("💲 Valuation check: P/E vs competitors")
 st.caption("CAPM looks only at returns. P/E (price divided by earnings per share) shows how much investors pay for "
@@ -129,7 +133,7 @@ else:
     if valuation.get("peers"):
         st.dataframe(valuation["peers"], hide_index=True)
 
-# ---- Step 6: Forward-Looking Outlook -----------------------------------------------------------
+# Step 6: Forward-Looking Outlook
 st.divider()
 st.header("🔮 Forward-Looking Outlook")
 st.caption("The recommendation above is built from past returns and current valuation. This panel adds a forward view "
@@ -143,6 +147,7 @@ st.markdown("**Layer 2: Quantitative forward view**")
 horizon_months = st.slider("Forecast horizon (months)", 3, 24, 12)
 n_days = horizon_months * 21          # about 21 trading days per month
 
+# the forecast always uses its own last 5 years daily download, so a short sidebar windown can't break it
 forecast = None
 try:
     recent = download_prices((ticker,), str(date.today() - timedelta(days=5 * 365)), str(date.today()))
@@ -190,6 +195,7 @@ else:
 st.markdown("**Layer 3: Recent headline sentiment (context only)**")
 use_finbert = engine_choice.startswith("FinBERT")
 with st.spinner("Scoring headlines..."):
+    # score the latest headline with FinBERT (or VADER), only provides Context and never changes the recommendation
     news = score_headlines(get_headlines(ticker), use_finbert=use_finbert)
 n1, n2, n3, n4 = st.columns(4)
 n1.metric("News flag", news["flag"])
@@ -207,6 +213,7 @@ st.caption("This is a snapshot of recent headlines, not a forecast. Sentiment sc
 
 # Alignment verdict (compares the FINAL recommendation with the forecast and the news)
 st.markdown("**Alignment verdict (advisory)**")
+# compare the Final recommendation, the forecast view and the news flag in plain words (advisory only)
 kind, text = alignment_verdict(signal, forecast_view, news["flag"], news["strong_negative"])
 {"success": st.success, "info": st.info, "warning": st.warning, "error": st.error}[kind](text)
 
