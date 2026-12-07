@@ -1,4 +1,4 @@
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 """Core helpers used by every page:
 sidebar settings -> download data -> returns -> CAPM regression -> Buy/Sell/Hold signal -> backtest."""
 
@@ -19,20 +19,24 @@ SIGNAL_COLORS = {"BUY": "#16a34a", "SELL": "#dc2626", "HOLD": "#ca8a04"}
 DISCLAIMER = "Educational project for AC 420. Not investment advice."
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def sidebar_settings(show_ticker=True, show_window=True):
     """Draw the sidebar widgets and return the user's choices as a dictionary.
 
     Streamlit forgets widget values when you switch pages. Setting each key to itself
     at the top of every page is the simple trick that keeps the values."""
     today = date.today()
+    # Starting values, used only the first time someone opens the app
     defaults = {
         "ticker": "AAPL",
         "dates": (today - timedelta(days=5 * 365), today),
         "freq": "Monthly",
-        "alpha_level": 0.10,
-        "r2_min": 0.30,
+        "alpha_level": 0.10, # alpha counted as "real" if the p-value is below this 
+        "r2_min": 0.30, # a BUY needs an R^2 at or above this threshold (average R^2 for single stock CAPM models)
     }
+
+    # st.session_state is Streamlit's memory. Setting a key to itself keep the value alive and running,
+    # when the user switches between pages/tabs
     for key, value in defaults.items():
         if key not in st.session_state:
             st.session_state[key] = value
@@ -40,6 +44,9 @@ def sidebar_settings(show_ticker=True, show_window=True):
             st.session_state[key] = st.session_state[key]
 
     st.sidebar.header("Model settings")
+
+    # Every widget is tied to a session_state key, so its value is stored there, 
+    # The Backtest page hides the ticker and window controls with show_ticker / show_window
     if show_ticker:
         st.sidebar.text_input("Stock ticker", key="ticker", help="Any Yahoo Finance symbol, e.g. AAPL, MSFT, JPM")
     if show_window:
@@ -53,9 +60,10 @@ def sidebar_settings(show_ticker=True, show_window=True):
                       help="A BUY needs R² at or above this value")
     st.sidebar.caption("Benchmark: S&P 500 (^GSPC) | Risk-free: 13-week T-bill (^IRX)")
 
+    # Hands the choices back as plain value so every page can use them directly
     start, end = st.session_state["dates"]
     return {
-        "ticker": st.session_state["ticker"].strip().upper(),
+        "ticker": st.session_state["ticker"].strip().upper(), # this cleans up what the user typed
         "start": start,
         "end": end,
         "freq": st.session_state["freq"],
@@ -64,64 +72,71 @@ def sidebar_settings(show_ticker=True, show_window=True):
     }
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
-@st.cache_data(ttl=3600, show_spinner=False)
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
+@st.cache_data(ttl=3600, show_spinner=False) # it remembers the results for 1 hour so clicking around doesn't re-download
 def download_prices(tickers, start, end):
     """Download daily adjusted closing prices for the tickers plus the market and the T-bill yield.
     st.cache_data remembers the result for an hour so the app does not re-download on every click."""
+    # We always need the market (S&P 500) and the T-bill yield too; dict.fromkeys removes duplicates and keeps order
     symbols = list(dict.fromkeys(list(tickers) + [MARKET, RISK_FREE]))
+    # yfinance trates the end fate as exclusive, so this adds one day to include the last day
     end_plus_one = (pd.Timestamp(end) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")  # yfinance end date is exclusive
     try:
+        # auto_adjusted=True gives prices adjusted for splits and dividends
         data = yf.download(symbols, start=start, end=end_plus_one, auto_adjust=True, progress=False)
     except Exception as error:
-        raise ValueError("Could not reach Yahoo Finance: " + str(error))
+        raise ValueError("Could not reach Yahoo Finance: " + str(error)) # every page catches ValueError and shows it
     if data is None or data.empty:
         raise ValueError("Yahoo Finance returned no data. Check the ticker and the date range.")
 
-    prices = data["Close"]
-    if isinstance(prices, pd.Series):
+    prices = data["Close"] # keeps only the closing prices
+    if isinstance(prices, pd.Series): # a single ticker comes back as a Series, so it makes it a table
         prices = prices.to_frame(symbols[0])
+    # removes time zones and times so the dates of different tickers line up
     prices.index = pd.to_datetime(prices.index).tz_localize(None).normalize()
     return prices.sort_index()
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def make_returns(prices, ticker, freq):
     """Turn prices into returns and EXCESS returns (return minus the risk-free rate).
     CAPM is a regression of the stock's excess return on the market's excess return."""
+    # Guard rails: stop early with a readable message insteaed of crashing
     if ticker == MARKET:
         raise ValueError("Pick a stock, not the S&P 500 itself (its beta would always be 1).")
     if ticker not in prices.columns or prices[ticker].dropna().empty:
         raise ValueError("No price data found for '" + ticker + "'. Check the symbol and date range.")
 
-    px = prices[[ticker, MARKET]].dropna()
+    px = prices[[ticker, MARKET]].dropna() # keeps only days where both the stock and the market have a price
     # ^IRX is quoted in percent per year, so divide by 100. Fill gaps with the last known value.
     rf_yield = prices[RISK_FREE].ffill().reindex(px.index, method="ffill").bfill().fillna(0.0) / 100
 
-    periods = PERIODS[freq]
+    periods = PERIODS[freq] # 252, 52, or 12 periods per year
     if freq == "Weekly":
-        px = px.resample("W-FRI").last().dropna()
+        px = px.resample("W-FRI").last().dropna() # last price of each week (Friday)
         rf_yield = rf_yield.resample("W-FRI").last().reindex(px.index).ffill()
     if freq == "Monthly":
-        px = px.resample("ME").last().dropna()
+        px = px.resample("ME").last().dropna() # last price of each month ("ME" = month end)
         rf_yield = rf_yield.resample("ME").last().reindex(px.index).ffill()
 
-    returns = px.pct_change()
+    returns = px.pct_change() # percentage change from one period to the next
     df = pd.DataFrame({
         "stock": returns[ticker],
         "market": returns[MARKET],
+        # yearly yield --> rate for one period; shift(1) uses the rate kknow at te START of the period
         "rf": rf_yield.shift(1) / periods,   # yearly yield turned into a per-period rate
     }).dropna()
+    # Excess return  = return minus the risk-free rate. CAPM is a regression on these returns
     df["stock_excess"] = df["stock"] - df["rf"]
     df["market_excess"] = df["market"] - df["rf"]
 
-    if len(df) < MIN_OBS:
+    if len(df) < MIN_OBS: # too few points make a regression meaningless
         raise ValueError("Only " + str(len(df)) + " observations for " + ticker + " (need " + str(MIN_OBS)
                          + "). Use a longer date range or a higher frequency.")
     return df
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def run_capm(df, freq):
     """Fit the CAPM regression:  stock excess return = alpha + beta * market excess return + error."""
     periods = PERIODS[freq]
