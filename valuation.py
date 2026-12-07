@@ -61,7 +61,7 @@ def get_pe(ticker):
     return valid_pe(info["trailing_pe"])
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
 def find_competitors(ticker, industry_key, sector):
     """Find competitors: first Yahoo Finance's list of top companies in the same INDUSTRY,
@@ -71,14 +71,14 @@ def find_competitors(ticker, industry_key, sector):
     if industry_key:
         try:
             top = yf.Industry(industry_key).top_companies      # table indexed by ticker symbol
-            peers = [symbol for symbol in top.index if symbol != ticker]
+            peers = [symbol for symbol in top.index if symbol != ticker] # the stock itself is not its own competitor
             source = "Top companies in the same Yahoo Finance industry"
         except Exception:
-            peers = []
-    if len(peers) < MIN_PEERS:
+            peers = [] # lookup failed: fall through to the backup list
+    if len(peers) < MIN_PEERS: # too few found: use our backup list for the sector
         peers = [symbol for symbol in SECTOR_PEERS.get(sector, []) if symbol != ticker]
         source = "Backup list of large companies in the same sector"
-    return peers[:MAX_PEERS], source
+    return peers[:MAX_PEERS], source # caps at 8 compeitors to keep the app fast
 
 
 # [AI-GENERATED, TEAM-REVIEWED]
@@ -91,20 +91,20 @@ def classify_pe(ratio):
     return "In line"
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def get_valuation(ticker, custom_peers=()):
     """Compare the stock's P/E with its competitors' median P/E. Returns a dictionary.
     status == "ok" when the check could be done, otherwise "unavailable" with a message."""
-    unavailable = {"status": "unavailable", "label": "Not available"}
+    unavailable = {"status": "unavailable", "label": "Not available"} # starting point for every "can't do it" result
 
     info = get_company_info(ticker)
     if info is None:
         return {**unavailable, "message": "Company data was not available from Yahoo Finance."}
     stock_pe = valid_pe(info["trailing_pe"])
-    if stock_pe is None:
+    if stock_pe is None: # negative or missing earnings: P/E has not meaning
         return {**unavailable, "message": "This stock has no meaningful P/E (for example, it has negative earnings)."}
 
-    if len(custom_peers) > 0:
+    if len(custom_peers) > 0: # competitors typed in the sidebar override the automatic list
         peers, source = list(custom_peers), "Competitors you entered"
     else:
         peers, source = find_competitors(ticker, info["industry_key"], info["sector"])
@@ -113,25 +113,25 @@ def get_valuation(ticker, custom_peers=()):
     for peer in peers:
         rows.append({"Ticker": peer, "P/E": get_pe(peer)})       # None when the peer has no usable P/E
     usable = [row["P/E"] for row in rows if row["P/E"] is not None]
-    if len(usable) < MIN_PEERS:
+    if len(usable) < MIN_PEERS: # a median of 1 or 2 numbers isn't meaningful
         return {**unavailable, "message": f"Only {len(usable)} competitors had a usable P/E (need {MIN_PEERS}).",
                 "peers": rows, "source": source}
 
     median = float(np.median(usable))          # the median is not thrown off by one extreme P/E
-    ratio = stock_pe / median
+    ratio = stock_pe / median                  # 1 = same as competitors; 1.5 = 50% more expensive
     return {"status": "ok", "label": classify_pe(ratio), "pe": stock_pe, "forward_pe": valid_pe(info["forward_pe"]),
             "peer_median": median, "ratio": ratio, "peers": rows, "source": source,
             "sector": info["sector"], "industry": info["industry"]}
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def apply_valuation(signal, reasons, valuation):
     """Turn the CAPM signal into the FINAL recommendation. Downgrade-only:
        CAPM BUY  + Expensive -> HOLD   (alpha looks good, but the price already looks stretched)
        CAPM SELL + Cheap     -> HOLD   (the weak results may already be in a low price)
     P/E can never create a BUY or SELL by itself. Returns (final_signal, reasons, changed)."""
-    reasons = list(reasons)
-    if valuation["status"] != "ok":
+    reasons = list(reasons) # copies it so we don't change the caller's list
+    if valuation["status"] != "ok": # no P/E check possible: keep the CAPM signal and say why
         reasons.append("Valuation check not used: " + valuation["message"])
         return signal, reasons, False
 
@@ -139,6 +139,7 @@ def apply_valuation(signal, reasons, valuation):
             f"({valuation['ratio']:.2f}x)")
     label = valuation["label"]
 
+    # the only two changes allowed. Both move the label towards HOLD, never away from it
     if signal == "BUY" and label == "Expensive":
         reasons.append("Downgraded from BUY to HOLD by the valuation check: " + text
                        + ", so the price already looks stretched compared with competitors.")
@@ -148,5 +149,6 @@ def apply_valuation(signal, reasons, valuation):
                        + ", so the weak results may already be reflected in a low price.")
         return "HOLD", reasons, True
 
+    # Every other combination: keep the signal but record what the valuation check found
     reasons.append("Valuation check (" + label.lower() + "): " + text + ". The CAPM signal is unchanged.")
     return signal, reasons, False
