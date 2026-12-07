@@ -1,4 +1,4 @@
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 """Page 4: walk-forward backtest of the CAPM Buy/Sell/Hold signal."""
 
 from datetime import date
@@ -38,6 +38,7 @@ for text in extra.split(","):
 tickers.discard(MARKET)
 tickers = sorted(tickers)
 
+# Test each stock at 3, 6, and 12 months; step = horizon, so tests never overlap
 HORIZONS = [3, 6, 12]
 
 # Results are stored in session_state so they stay on screen when a widget changes.
@@ -75,7 +76,7 @@ if len(rows) == 0:
 
 results = pd.DataFrame(rows)
 
-# ---- Summary table: one row per horizon and signal -----------------------------------------------
+# Summary table: one row per horizon and signal
 summary = []
 for horizon in HORIZONS:
     for signal in ["BUY", "HOLD", "SELL"]:
@@ -107,8 +108,9 @@ fig = px.bar(summary, x="Horizon (months)", y="Avg forward alpha (%)", color="Si
 fig.add_hline(y=0, line_color="gray")
 st.plotly_chart(fig)
 
-# ---- Simple long-short result: buy the BUYs, short the SELLs -------------------------------------
+# Simple long-short result: buy the BUYs, short the SELLs
 st.subheader("Simple long-short result")
+# long-short spread = average returns of BUY stocks minus average return of SELL stocks
 long_short = []
 for horizon in HORIZONS:
     buys = results[(results["horizon"] == horizon) & (results["signal"] == "BUY")]
@@ -125,7 +127,7 @@ if long_short:
 else:
     st.info("Need both BUY and SELL signals in the same horizon to compute a long-short spread.")
 
-# ---- Honest caveats ------------------------------------------------------------------------------
+# Honest caveats
 with st.expander("How to read these results (please read)", expanded=True):
     st.markdown(
         "- **Results may be mixed.** Alpha is noisy and only weakly persistent, so do not be surprised if BUY does not "
