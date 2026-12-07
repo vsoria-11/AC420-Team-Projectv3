@@ -52,29 +52,31 @@ def _load_finbert():
     return pipeline("text-classification", model=FINBERT_MODEL, top_k=None)   # top_k=None = give all 3 labels
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def get_finbert():
     """Return the FinBERT classifier, or None if it cannot be loaded. Never crashes the app.
     If loading fails once, we do not retry during the same session (each retry could be slow)."""
-    if st.session_state.get("finbert_failed"):
+    if st.session_state.get("finbert_failed"): # it failed earlier in this session: don't waste time reloading
         return None
     try:
-        return _load_finbert()
+        return _load_finbert() # cached, so the model is loaded only once for everyone
     except Exception as error:
-        st.session_state["finbert_failed"] = str(error)[:200]
-        return None
+        st.session_state["finbert_failed"] = str(error)[:200] # remember the failure
+        return None # the caller then falls back to VADER
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def finbert_scores(titles, classifier):
     """FinBERT gives a probability for positive, negative and neutral.
     Our score = P(positive) - P(negative), which runs from -1 (very negative) to +1 (very positive)."""
-    outputs = classifier(titles, truncation=True)
+    outputs = classifier(titles, truncation=True) # one result per headline; truncation=TRUE cuts very long text
     if outputs and isinstance(outputs[0], dict):       # some versions return a flat list for one input
         outputs = [outputs]
     scores = []
     for labels in outputs:
+        # labels looks like [{"label": "positive", "score": 0.91}, {"label": "negative", ...}, {"label": "neutral", ...}]
         probs = {item["label"].lower(): item["score"] for item in labels}
+        # P(positive) - P(negative): +1 = clearly positive, -1 = clearly negative, near 0 = neutral
         scores.append(probs.get("positive", 0.0) - probs.get("negative", 0.0))
     return scores
 
@@ -87,7 +89,7 @@ def vader_scores(titles):
     return [analyzer.polarity_scores(title)["compound"] for title in titles]
 
 
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 def score_headlines(headlines, use_finbert=True):
     """Score every headline, average the scores, and turn the average into a flag.
     Tries FinBERT first; if it is unavailable or fails, falls back to VADER and says so."""
@@ -97,26 +99,28 @@ def score_headlines(headlines, use_finbert=True):
     note = ""
 
     if use_finbert and titles:
-        classifier = get_finbert()
+        classifier = get_finbert() # none if FinBERT can't be loaded
         if classifier is not None:
             try:
                 scores = finbert_scores(titles, classifier)
                 engine = "FinBERT"
             except Exception:
-                scores = None
+                scores = None # its loaded but failed while running: use the fallback
         if scores is None:
             note = "FinBERT could not be loaded or run here, so VADER was used instead."
     if scores is None:
-        scores = vader_scores(titles)
+        scores = vader_scores(titles) # fallback (also used when VADER is chosen)
 
+    #Build he table shown on the Home Page
     rows = []
     for headline, score in zip(headlines, scores):
         rows.append({"Headline": headline["title"], "Publisher": headline["publisher"], "Score": round(score, 2)})
 
     count = len(rows)
     average = sum(row["Score"] for row in rows) / count if count else 0.0
+    # turn the average into a flag using the cutoffs at the top of the file
     if count < MIN_HEADLINES:
-        flag = "Insufficient news"
+        flag = "Insufficient news" # too few headlines for a meaningful average
     elif average >= POSITIVE_CUTOFF:
         flag = "Positive"
     elif average <= NEGATIVE_CUTOFF:
