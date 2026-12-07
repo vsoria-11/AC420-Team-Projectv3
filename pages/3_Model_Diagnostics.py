@@ -1,4 +1,4 @@
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 """Page 3: the full regression output and what each number means."""
 
 import matplotlib.pyplot as plt
@@ -37,7 +37,7 @@ c3.metric("R²", f"{capm['r2']:.3f}", f"adjusted {capm['adj_r2']:.3f}", delta_co
           help="Share of the stock's variance explained by the market. The rest is company-specific risk.")
 c4.metric("Observations", capm["n_obs"])
 
-# ---- Coefficient table: coefficient, standard error, t-stat, p-value ----------------------------
+# Coefficient table: coefficient, standard error, t-stat, p-value and 95% confidence interval for alpha and beta
 st.markdown("#### Coefficient table")
 interval = model.conf_int()
 table = pd.DataFrame({
@@ -53,10 +53,11 @@ st.dataframe(table.style.format("{:.4f}"))
 with st.expander("Full statsmodels OLS summary"):
     st.code(model.summary().as_text())
 
-# ---- Residual plots: do the errors look random? -------------------------------------------------
+# Residual plots: do the errors look random?
 st.markdown("#### Residuals (the part of each return CAPM does not explain)")
 col1, col2 = st.columns(2)
 with col1:
+    # Resiiduals == actual minus fitted. A healthy plot is random scatter around zero with no patterns
     fig = go.Figure(go.Scatter(x=model.fittedvalues * 100, y=model.resid * 100, mode="markers"))
     fig.add_hline(y=0, line_dash="dash", line_color="gray")
     fig.update_layout(title="Residuals vs fitted values", xaxis_title="Fitted (%)", yaxis_title="Residual (%)")
@@ -70,7 +71,7 @@ with col2:
     plt.close(fig2)
 st.caption("Healthy residuals scatter randomly around zero with no pattern and look roughly bell-shaped.")
 
-# ---- Educational explanations -------------------------------------------------------------------
+# Educational explanations
 st.divider()
 st.subheader("How to read these numbers")
 with st.expander("Beta: market (systematic) risk", expanded=True):
