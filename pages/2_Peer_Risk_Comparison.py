@@ -1,4 +1,4 @@
-# [AI-GENERATED, TEAM-REVIWED]
+# [AI-GENERATED, TEAM-REVIWED & ANNOTATED]
 """Page 2: compare several stocks against the S&P 500."""
 
 import pandas as pd
@@ -20,6 +20,7 @@ POPULAR = ["AAPL", "MSFT", "GOOGL", "AMZN", "NVDA", "META", "TSLA", "JPM", "BAC"
 chosen = st.multiselect("Select stocks", POPULAR, default=["AAPL", "JPM", "XOM", "TSLA", "JNJ"])
 extra = st.text_input("Add other tickers (comma-separated)", placeholder="e.g. COST, AMD")
 
+# combine the dropdown picks and typed tickers; a set remves duplicatesl sorted goves a stable order
 tickers = set(chosen)
 for text in extra.split(","):
     if text.strip() != "":
@@ -31,7 +32,7 @@ if len(tickers) == 0:
     st.info("Select at least one stock.")
     st.stop()
 
-# ---- Run CAPM for every stock -----------------------------------------------------------------
+# Run CAPM for every stock
 try:
     prices = download_prices(tuple(tickers), str(settings["start"]), str(settings["end"]))
 except ValueError as error:
@@ -39,6 +40,7 @@ except ValueError as error:
     st.stop()
 
 rows = []
+# run CAPM seperately for each stock and collect one row per stock, skips any tickers that fails
 for ticker in tickers:
     try:
         df = make_returns(prices, ticker, settings["freq"])
@@ -95,7 +97,7 @@ with tab1:
         st.plotly_chart(fig)
 
 with tab2:
-    # The Security Market Line is the CAPM formula drawn as a line: return = Rf + beta x premium
+    # The Security Market Line is the CAPM formula drawn as a line: return = Rf + beta x premium; dots above the SML earn positive alpha
     betas = [0, max(1.5, table["Beta"].max() * 1.1)]
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=betas, y=[(rf + b * premium) * 100 for b in betas], mode="lines",
@@ -108,7 +110,7 @@ with tab2:
     st.plotly_chart(fig)
 
 with tab3:
-    # The Capital Market Line starts at the risk-free rate and passes through the market portfolio
+    # The Capital Market Line starts at the risk-free rate and passes through the market portfolio; its slope is return per unit of total risk
     mkt_return = table["mkt_return"].mean()
     mkt_vol = table["mkt_vol"].mean()
     slope = (mkt_return - rf) / mkt_vol
