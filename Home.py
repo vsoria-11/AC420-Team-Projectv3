@@ -1,4 +1,4 @@
-# [AI-GENERATED, TEAM-REVIEWED]
+# [AI-GENERATED, TEAM-REVIEWED & ANNOTATED]
 """Page 1: single-stock analyzer = CAPM signal + P/E valuation check + Forward-Looking Outlook."""
 
 from datetime import date, timedelta
