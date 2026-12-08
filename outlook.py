@@ -28,7 +28,7 @@ def rolling_beta_check(df, freq):
     variance = df["market_excess"].rolling(window).var()
     rolling = (covariance / variance).dropna()
     low, high = float(rolling.min()), float(rolling.max())
-    if high - low > 1.0 # beta swung by more than 1, so a single beta is a shaky summary
+    if high - low > 1.0: # beta swung by more than 1, so a single beta is a shaky summary
         return {"message": f"Beta is unstable: it ranged from {low:.2f} to {high:.2f}, so treat it with caution.",
                 "stable": False}
     return {"message": f"Beta is fairly stable: it ranged from {low:.2f} to {high:.2f}.", "stable": True}
